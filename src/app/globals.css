@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #faf8f4;
+  --foreground: #142219;
+  --card: #ffffff;
+  --card-foreground: #142219;
+  --primary: #14532d;
+  --primary-foreground: #ffffff;
+  --secondary: #eef3ec;
+  --secondary-foreground: #14532d;
+  --accent: #d97706;
+  --accent-foreground: #ffffff;
+  --muted: #f2f4ef;
+  --muted-foreground: #54665a;
+  --border: #dfe7dc;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+}
+
+.dark {
+  --background: #09110d;
+  --foreground: #eef5f0;
+  --card: #111d16;
+  --card-foreground: #eef5f0;
+  --primary: #10b981;
+  --primary-foreground: #052e1c;
+  --secondary: #182920;
+  --secondary-foreground: #a7f3d0;
+  --accent: #f59e0b;
+  --accent-foreground: #1c1302;
+  --muted: #15241c;
+  --muted-foreground: #96ab9d;
+  --border: #1f3328;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
