@@ -1,0 +1,111 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Order } from "@/types";
+import { apiFetch } from "@/lib/api";
+import { formatBDT, formatDate } from "@/lib/utils";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { Select } from "@/components/ui/select";
+import { Card, CardContent } from "@/components/ui/card";
+
+export default function UserOrdersPage() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [statusFilter, setStatusFilter] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    const qs = statusFilter ? `?status=${statusFilter}` : "";
+    apiFetch<{ data: Order[] }>(`/api/orders/my${qs}`, { auth: true })
+      .then((res) => setOrders(res.data || []))
+      .catch(() => setOrders([]))
+      .finally(() => setLoading(false));
+  }, [statusFilter]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-foreground">My Orders</h1>
+          <p className="text-sm text-muted-foreground">
+            Track status and delivery dates for all your harvest pre-orders
+          </p>
+        </div>
+        <div className="w-48">
+          <Select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="">All Statuses</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="dispatched">Dispatched</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="failed">Failed</option>
+          </Select>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="h-64 animate-pulse rounded-2xl border border-border bg-card" />
+      ) : orders.length === 0 ? (
+        <EmptyState
+          title="No orders found"
+          description="You haven't placed any harvest pre-orders matching this filter yet."
+        />
+      ) : (
+        <Card className="overflow-hidden">
+          <CardContent className="p-0 overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-border bg-muted/50 text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3">Batch</th>
+                  <th className="px-4 py-3">Farm</th>
+                  <th className="px-4 py-3">Kg</th>
+                  <th className="px-4 py-3">Total</th>
+                  <th className="px-4 py-3">Harvest Date</th>
+                  <th className="px-4 py-3">Order Status</th>
+                  <th className="px-4 py-3">Payment</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {orders.map((order) => (
+                  <tr key={order._id} className="hover:bg-muted/30">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        {order.image && (
+                          <img
+                            src={order.image}
+                            alt={order.batchTitle}
+                            className="h-10 w-10 rounded-lg object-cover shrink-0"
+                          />
+                        )}
+                        <div>
+                          <p className="font-semibold text-foreground">{order.batchTitle}</p>
+                          <p className="text-xs text-muted-foreground">{order.cropName}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">{order.farmName}</td>
+                    <td className="px-4 py-3 font-semibold">{order.quantityKg} kg</td>
+                    <td className="px-4 py-3 font-bold text-primary">
+                      {formatBDT(order.totalAmount)}
+                    </td>
+                    <td className="px-4 py-3">{formatDate(order.harvestDate)}</td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={order.status} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={order.paymentStatus} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
