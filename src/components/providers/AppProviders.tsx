@@ -29,19 +29,34 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
         method: "GET",
         credentials: "include",
       });
-      if (!res.ok) {
-        clearCachedToken();
-        setUser(null);
-        return;
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.token && data?.user) {
+          setCachedToken(data.token);
+          setUser(data.user);
+          return;
+        }
       }
-      const data = await res.json();
-      if (data?.token && data?.user) {
-        setCachedToken(data.token);
-        setUser(data.user);
-      } else {
-        clearCachedToken();
-        setUser(null);
+
+      // Fallback to stored JWT if cross-site cookie is blocked by browser on reload
+      const storedToken =
+        typeof window !== "undefined" ? localStorage.getItem("krishihaat_jwt") : null;
+      if (storedToken) {
+        const meRes = await fetch(`${API_BASE}/api/users/me`, {
+          headers: { Authorization: `Bearer ${storedToken}` },
+        });
+        if (meRes.ok) {
+          const meJson = await meRes.json();
+          if (meJson?.data) {
+            setCachedToken(storedToken);
+            setUser(meJson.data);
+            return;
+          }
+        }
       }
+
+      clearCachedToken();
+      setUser(null);
     } catch {
       setUser(null);
     } finally {
