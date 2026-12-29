@@ -31,7 +31,7 @@ const SEASONAL_CROPS = [
     name: "Bombai Lychee",
     origin: "Dinajpur",
     season: "May – Jun",
-    image: "https://images.unsplash.com/photo-1591616455264-b5e7f6d6c3e9?w=600&q=80",
+    image: "https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=600&q=80",
   },
   {
     name: "Chinigura Rice",

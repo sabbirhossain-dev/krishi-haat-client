@@ -28,6 +28,10 @@ export function BatchCard({ batch, index = 0 }: { batch: Batch; index?: number }
           <img
             src={batch.image}
             alt={batch.title}
+            onError={(e) => {
+              e.currentTarget.src =
+                "https://images.unsplash.com/photo-1553279768-865429fa0078?w=800&q=80";
+            }}
             className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
           />
           <div className="absolute left-3 top-3 flex items-center gap-2">
