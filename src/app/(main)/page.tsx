@@ -12,6 +12,8 @@ import {
   CheckCircle2,
   Leaf,
   MapPin,
+  Star,
+  Sparkles,
 } from "lucide-react";
 import { Batch } from "@/types";
 import { apiFetch } from "@/lib/api";
@@ -44,6 +46,50 @@ const SEASONAL_CROPS = [
     origin: "Satkhira",
     season: "Mar – May",
     image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=600&q=80",
+  },
+];
+
+const TOP_DISTRICTS = [
+  {
+    district: "Rajshahi",
+    specialty: "Himsagar & Langra Mangoes",
+    farms: "18+ Verified Orchards",
+  },
+  {
+    district: "Dinajpur",
+    specialty: "Bombai Lychee & Chinigura Rice",
+    farms: "14+ Cooperatives",
+  },
+  {
+    district: "Satkhira",
+    specialty: "Sundarbans Raw Honey",
+    farms: "9+ Moual Teams",
+  },
+  {
+    district: "Chandpur",
+    specialty: "Padma Silver Hilsa",
+    farms: "11+ River Fisheries",
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    name: "Farhana Yasmin",
+    role: "Buyer • Dhanmondi, Dhaka",
+    quote:
+      "We pre-ordered 15 kg of Rajshahi Himsagar mangoes and received them 24 hours after harvest—completely carbide-free and sweeter than anything in city markets.",
+  },
+  {
+    name: "Abdur Rahim",
+    role: "Operator • Barind Mango Growers",
+    quote:
+      "Knowing our exact city demand before picking saves us from middlemen pressure. We received fair prices directly and zero wasted produce.",
+  },
+  {
+    name: "Tanvir Ahmed",
+    role: "Buyer • Chattogram",
+    quote:
+      "The Stripe checkout and order tracking gave me full confidence, and the AI Harvest Assistant helped me pick the best aromatic rice batch in seconds.",
   },
 ];
 
@@ -263,6 +309,103 @@ export default function HomePage() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Top Harvest Districts */}
+      <section className="border-t border-border bg-muted/30 py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto">
+            <h2 className="text-2xl font-extrabold text-foreground sm:text-3xl">
+              Top Harvest Districts
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Explore signature produce straight from Bangladesh&apos;s renowned agricultural hubs
+            </p>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {TOP_DISTRICTS.map((item) => (
+              <Link
+                key={item.district}
+                href={`/batches?district=${encodeURIComponent(item.district)}`}
+                className="group"
+              >
+                <Card className="h-full transition-all group-hover:border-primary group-hover:shadow-md">
+                  <CardContent className="p-6 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/12 text-primary">
+                        <MapPin className="h-5 w-5" />
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+                    </div>
+                    <h3 className="pt-2 text-lg font-bold text-foreground">
+                      {item.district}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">{item.specialty}</p>
+                    <p className="text-xs font-semibold text-accent">{item.farms}</p>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Community Voices (Testimonials) */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto">
+          <h2 className="text-2xl font-extrabold text-foreground sm:text-3xl">
+            Trusted by Buyers &amp; Farmers
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Real stories from households and verified farmer cooperatives across Bangladesh
+          </p>
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {TESTIMONIALS.map((item) => (
+            <Card key={item.name} className="h-full">
+              <CardContent className="flex h-full flex-col justify-between p-6 space-y-4">
+                <div className="space-y-3">
+                  <div className="flex gap-1 text-accent">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <Star key={s} className="h-4 w-4 fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    &ldquo;{item.quote}&rdquo;
+                  </p>
+                </div>
+                <div className="border-t border-border pt-3">
+                  <p className="text-sm font-bold text-foreground">{item.name}</p>
+                  <p className="text-xs text-muted-foreground">{item.role}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* AI Harvest Assistant CTA */}
+        <div className="mt-14 rounded-3xl border border-primary/25 bg-gradient-to-r from-primary/12 via-card to-accent/10 p-8 sm:p-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-2 max-w-xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">
+              <Sparkles className="h-3.5 w-3.5" />
+              Powered by Google Gemini
+            </span>
+            <h3 className="text-2xl font-extrabold text-foreground">
+              Not sure which harvest batch to pick?
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              Chat with our AI Harvest Assistant to get instant recommendations from live open batches based on your district, crop preference, and budget.
+            </p>
+          </div>
+          <Link href="/ai-assistant" className="shrink-0">
+            <Button size="lg">
+              <Sparkles className="h-4 w-4" />
+              Try AI Harvest Assistant
+            </Button>
+          </Link>
         </div>
       </section>
     </div>
