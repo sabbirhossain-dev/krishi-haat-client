@@ -3,7 +3,8 @@
 **KrishiHaat** is a full-stack, role-based platform where verified Bangladeshi farmer groups (Operators) sell upcoming harvests directly to city buyers before they are picked.
 
 ## Live Demo
-- **Live URL:** `https://krishihaat.vercel.app` *(Update after deployment)*
+- **Live URL:** `https://krishi-haat-frontend.vercel.app`
+- **Backend API URL:** `https://krishi-haat-backend.vercel.app`
 
 ## Key Features
 - **3 Role-Based Dashboards:** Buyer (`user`), Farmer Group (`operator`), and Platform `admin` with reload-safe route protection.
