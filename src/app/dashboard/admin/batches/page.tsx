@@ -7,11 +7,13 @@ import { formatDate } from "@/lib/utils";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 
 export default function AdminBatchesPage() {
   const [batches, setBatches] = useState<Batch[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -32,14 +34,22 @@ export default function AdminBatchesPage() {
             Platform-wide read-only overview of every operator batch
           </p>
         </div>
-        <div className="w-48">
-          <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="">All Statuses</option>
-            <option value="open">Open</option>
-            <option value="dispatched">Dispatched</option>
-            <option value="delivered">Delivered</option>
-            <option value="cancelled">Cancelled</option>
-          </Select>
+        <div className="flex flex-wrap gap-2">
+          <Input
+            placeholder="Search batch, crop or farm..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-56"
+          />
+          <div className="w-44">
+            <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+              <option value="">All Statuses</option>
+              <option value="open">Open</option>
+              <option value="dispatched">Dispatched</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </Select>
+          </div>
         </div>
       </div>
 
@@ -62,7 +72,17 @@ export default function AdminBatchesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {batches.map((b) => (
+                {batches
+                  .filter((b) => {
+                    const q = search.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      b.title.toLowerCase().includes(q) ||
+                      b.cropName.toLowerCase().includes(q) ||
+                      b.farmName.toLowerCase().includes(q)
+                    );
+                  })
+                  .map((b) => (
                   <tr key={b._id} className="hover:bg-muted/30">
                     <td className="px-4 py-3 font-semibold">{b.title}</td>
                     <td className="px-4 py-3">
