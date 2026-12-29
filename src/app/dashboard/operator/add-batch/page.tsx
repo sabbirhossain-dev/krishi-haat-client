@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, PlusCircle } from "lucide-react";
+import { AlertTriangle, PlusCircle, Sparkles } from "lucide-react";
 import { Crop } from "@/types";
 import { apiFetch } from "@/lib/api";
 import { BD_DISTRICTS } from "@/lib/districts";
@@ -30,6 +30,38 @@ export default function AddBatchPage() {
   const [minOrderKg, setMinOrderKg] = useState("");
   const [deliveryCharge, setDeliveryCharge] = useState("80");
   const [submitting, setSubmitting] = useState(false);
+  const [generatingAI, setGeneratingAI] = useState(false);
+
+  const handleGenerateDescription = async () => {
+    const selectedCrop = crops.find((c) => c._id === cropId);
+    if (!selectedCrop) {
+      toast.error("Select a crop first");
+      return;
+    }
+    setGeneratingAI(true);
+    try {
+      const res = await apiFetch<{ data: { description: string } }>(
+        "/api/ai/describe-batch",
+        {
+          method: "POST",
+          auth: true,
+          body: JSON.stringify({
+            cropName: selectedCrop.name,
+            district,
+            keywords: title.trim() || "freshly harvested, direct from farmer cooperative",
+          }),
+        }
+      );
+      if (res.data?.description) {
+        setDescription(res.data.description);
+        toast.success("AI description generated!");
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not generate description");
+    } finally {
+      setGeneratingAI(false);
+    }
+  };
 
   useEffect(() => {
     apiFetch<{ data: Crop[] }>("/api/crops?activeOnly=true")
@@ -162,7 +194,19 @@ export default function AddBatchPage() {
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="description">Description</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="description">Description</Label>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleGenerateDescription}
+                  disabled={generatingAI}
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-primary" />
+                  {generatingAI ? "Writing..." : "Write with AI"}
+                </Button>
+              </div>
               <Textarea
                 id="description"
                 placeholder="Details about farm quality, harvesting method, and packaging..."
