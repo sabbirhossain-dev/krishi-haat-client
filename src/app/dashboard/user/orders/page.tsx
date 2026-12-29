@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FileText } from "lucide-react";
 import { Order } from "@/types";
 import { apiFetch } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/utils";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { InvoiceModal } from "@/components/dashboard/InvoiceModal";
+import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -13,6 +16,7 @@ export default function UserOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
   const [loading, setLoading] = useState(true);
+  const [invoiceOrder, setInvoiceOrder] = useState<Order | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -67,6 +71,7 @@ export default function UserOrdersPage() {
                   <th className="px-4 py-3">Harvest Date</th>
                   <th className="px-4 py-3">Order Status</th>
                   <th className="px-4 py-3">Payment</th>
+                  <th className="px-4 py-3 text-right">Invoice</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -99,6 +104,20 @@ export default function UserOrdersPage() {
                     <td className="px-4 py-3">
                       <StatusBadge status={order.paymentStatus} />
                     </td>
+                    <td className="px-4 py-3 text-right">
+                      {order.paymentStatus === "paid" ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setInvoiceOrder(order)}
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          Invoice
+                        </Button>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -106,6 +125,8 @@ export default function UserOrdersPage() {
           </CardContent>
         </Card>
       )}
+
+      <InvoiceModal order={invoiceOrder} onClose={() => setInvoiceOrder(null)} />
     </div>
   );
 }
