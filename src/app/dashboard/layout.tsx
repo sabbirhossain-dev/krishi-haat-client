@@ -117,7 +117,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          "hidden lg:flex flex-col border-r border-border bg-card transition-all duration-200 shrink-0",
+          "hidden lg:flex lg:sticky lg:top-0 lg:h-screen flex-col border-r border-border bg-card transition-all duration-200 shrink-0",
           collapsed ? "w-20" : "w-64"
         )}
       >
@@ -137,7 +137,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </Button>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3">
+        <nav className="flex-1 overflow-y-auto space-y-1 p-3">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const active =
@@ -208,7 +208,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <X className="h-4 w-4" />
               </Button>
             </div>
-            <nav className="flex-1 space-y-1 p-3">
+            <nav className="flex-1 overflow-y-auto space-y-1 p-3">
               {menuItems.map((item) => {
                 const Icon = item.icon;
                 const active =
@@ -275,6 +275,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
 
           <div className="flex items-center gap-2.5">
+            <Link href="/">
+              <Button variant="outline" size="sm" title="Go to Website">
+                <Home className="h-4 w-4 text-primary" />
+                <span className="hidden sm:inline">Website</span>
+              </Button>
+            </Link>
             <LanguageToggle />
             <ThemeToggle />
             <Link
