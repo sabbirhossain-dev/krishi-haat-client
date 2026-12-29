@@ -6,6 +6,7 @@ import { Sparkles, Send, Bot, User as UserIcon } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/components/providers/AppProviders";
+import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -23,6 +24,7 @@ const SAMPLE_PROMPTS = [
 
 export default function AIAssistantPage() {
   const { user, loading } = useAuth();
+  const { t } = useLanguage();
   const [prompt, setPrompt] = useState("");
   const [thinking, setThinking] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -74,10 +76,8 @@ export default function AIAssistantPage() {
               <Sparkles className="h-5 w-5" />
             </span>
             <div>
-              <CardTitle>KrishiHaat AI Harvest Assistant</CardTitle>
-              <CardDescription>
-                Powered by Google Gemini using live open harvest batches from our database
-              </CardDescription>
+              <CardTitle>{t.aiTitle}</CardTitle>
+              <CardDescription>{t.aiSubtitle}</CardDescription>
             </div>
           </div>
         </CardHeader>
