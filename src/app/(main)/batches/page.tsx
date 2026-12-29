@@ -11,10 +11,12 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/lib/i18n";
 
 function BatchesContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t } = useLanguage();
 
   const search = searchParams.get("search") || "";
   const category = searchParams.get("category") || "";
@@ -84,7 +86,7 @@ function BatchesContent() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-extrabold text-foreground">Harvest Batches</h1>
+        <h1 className="text-3xl font-extrabold text-foreground">{t.batchesHeading}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Browse {total} open harvest batches ready for farm-to-home pre-order
         </p>
@@ -97,14 +99,14 @@ function BatchesContent() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search by batch title or crop..."
+                placeholder={t.batchesSearchPlaceholder}
                 className="pl-9"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
               />
             </div>
             <Button type="submit" variant="secondary">
-              Search
+              {t.searchBtn}
             </Button>
           </form>
 
@@ -113,7 +115,7 @@ function BatchesContent() {
               value={category}
               onChange={(e) => updateQuery({ category: e.target.value })}
             >
-              <option value="">All Categories</option>
+              <option value="">{t.allCategories}</option>
               {CROP_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
@@ -127,7 +129,7 @@ function BatchesContent() {
               value={district}
               onChange={(e) => updateQuery({ district: e.target.value })}
             >
-              <option value="">All Districts</option>
+              <option value="">{t.allDistricts}</option>
               {BD_DISTRICTS.map((d) => (
                 <option key={d} value={d}>
                   {d}
