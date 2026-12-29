@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, PlusCircle, Sparkles } from "lucide-react";
+import { AlertTriangle, PlusCircle, Sparkles, Upload } from "lucide-react";
 import { Crop } from "@/types";
 import { apiFetch } from "@/lib/api";
+import { uploadToImgBB } from "@/lib/uploadImage";
 import { BD_DISTRICTS } from "@/lib/districts";
 import { useAuth } from "@/components/providers/AppProviders";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,22 @@ export default function AddBatchPage() {
   const [deliveryCharge, setDeliveryCharge] = useState("80");
   const [submitting, setSubmitting] = useState(false);
   const [generatingAI, setGeneratingAI] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadToImgBB(file);
+      setImage(url);
+      toast.success("Batch image uploaded!");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleGenerateDescription = async () => {
     const selectedCrop = crops.find((c) => c._id === cropId);
@@ -218,13 +235,26 @@ export default function AddBatchPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1">
-                <Label htmlFor="image">Image URL (optional, defaults to crop image)</Label>
-                <Input
-                  id="image"
-                  placeholder="https://..."
-                  value={image}
-                  onChange={(e) => setImage(e.target.value)}
-                />
+                <Label htmlFor="image">Image URL or Upload</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="image"
+                    placeholder="https://..."
+                    value={image}
+                    onChange={(e) => setImage(e.target.value)}
+                  />
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-muted px-3 text-xs font-semibold hover:bg-muted/80 shrink-0">
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>{uploading ? "..." : "Upload"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleImageUpload}
+                      disabled={uploading}
+                    />
+                  </label>
+                </div>
               </div>
               <div className="space-y-1">
                 <Label htmlFor="harvestDate">Expected Harvest Date</Label>
