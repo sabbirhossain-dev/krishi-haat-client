@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Copy } from "lucide-react";
+import { toast } from "sonner";
 import { PaymentRecord } from "@/types";
 import { apiFetch } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/utils";
@@ -84,7 +86,20 @@ export default function AdminTransactionsPage() {
               <tbody className="divide-y divide-border">
                 {payments.map((p) => (
                   <tr key={p._id} className="hover:bg-muted/30">
-                    <td className="px-4 py-3 font-mono text-xs">{p.tranId}</td>
+                    <td className="px-4 py-3 font-mono text-xs">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(p.tranId);
+                          toast.success("Transaction ID copied");
+                        }}
+                        className="inline-flex items-center gap-1.5 hover:text-primary cursor-pointer"
+                        title="Copy Transaction ID"
+                      >
+                        <span>{p.tranId}</span>
+                        <Copy className="h-3 w-3" />
+                      </button>
+                    </td>
                     <td className="px-4 py-3 text-xs">{p.buyerEmail}</td>
                     <td className="px-4 py-3 text-xs">{p.operatorEmail}</td>
                     <td className="px-4 py-3 font-medium">{p.cropName}</td>
