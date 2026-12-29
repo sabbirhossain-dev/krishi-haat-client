@@ -59,9 +59,56 @@ export default function UserOrdersPage() {
           description="You haven't placed any harvest pre-orders matching this filter yet."
         />
       ) : (
-        <Card className="overflow-hidden">
-          <CardContent className="p-0 overflow-x-auto">
-            <table className="w-full text-left text-sm">
+        <>
+          {/* Mobile Cards */}
+          <div className="space-y-3 md:hidden">
+            {orders.map((order) => (
+              <Card key={order._id}>
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex items-center gap-3">
+                    {order.image && (
+                      <img
+                        src={order.image}
+                        alt={order.batchTitle}
+                        className="h-12 w-12 rounded-xl object-cover shrink-0"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-bold text-foreground">{order.batchTitle}</p>
+                      <p className="text-xs text-muted-foreground">{order.farmName}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span>{order.quantityKg} kg • {formatDate(order.harvestDate)}</span>
+                    <span className="text-sm font-extrabold text-primary">
+                      {formatBDT(order.totalAmount)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <div className="flex gap-1.5">
+                      <StatusBadge status={order.status} />
+                      <StatusBadge status={order.paymentStatus} />
+                    </div>
+                    {order.paymentStatus === "paid" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setInvoiceOrder(order)}
+                      >
+                        <FileText className="h-3.5 w-3.5" />
+                        Invoice
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <Card className="hidden md:block overflow-hidden">
+            <CardContent className="p-0 overflow-x-auto">
+              <table className="w-full text-left text-sm">
               <thead className="border-b border-border bg-muted/50 text-xs uppercase text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3">Batch</th>
@@ -124,6 +171,7 @@ export default function UserOrdersPage() {
             </table>
           </CardContent>
         </Card>
+        </>
       )}
 
       <InvoiceModal order={invoiceOrder} onClose={() => setInvoiceOrder(null)} />
