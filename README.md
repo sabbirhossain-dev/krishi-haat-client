@@ -9,7 +9,8 @@
 - **3 Role-Based Dashboards:** Buyer (`user`), Farmer Group (`operator`), and Platform `admin` with reload-safe route protection.
 - **Server-Side Search, Filter, Sort & Pagination:** MongoDB-powered filtering and 9-per-page pagination on `/batches` synced with URL query params.
 - **Stripe Checkout Integration:** Server-calculated BDT totals, server-side session verification, and atomic conditional stock updates to prevent overselling.
-- **Gemini AI Harvest Assistant (`/ai-assistant`):** Server-side Google Gemini integration using live open batches and active crops from MongoDB.
+- **Gemini AI Features:** Buyer Harvest Assistant (`/ai-assistant`) + Operator AI Batch Description Writer using live MongoDB inventory.
+- **Printable PDF Invoice:** Buyers can view and print/save PDF invoices for paid orders.
 - **Dark / Light Mode & Bangla / English Toggle:** Full theme switching and bilingual public UI.
 
 ## Test Credentials (Seed Data)

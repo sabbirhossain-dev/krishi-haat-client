@@ -17,6 +17,19 @@ export const metadata: Metadata = {
   title: "KrishiHaat | Farm-to-Home Harvest Pre-Order Platform",
   description:
     "Pre-order seasonal harvests directly from verified Bangladeshi farmer groups with transparent pricing and direct farm-to-home delivery.",
+  keywords: [
+    "KrishiHaat",
+    "Bangladesh agriculture",
+    "harvest pre-order",
+    "farm to home",
+    "Rajshahi mango",
+  ],
+  openGraph: {
+    title: "KrishiHaat | Farm-to-Home Harvest Pre-Order Platform",
+    description:
+      "Pre-order seasonal harvests directly from verified Bangladeshi farmer groups.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
