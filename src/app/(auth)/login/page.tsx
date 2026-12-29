@@ -171,6 +171,47 @@ function LoginForm() {
               Register now
             </Link>
           </p>
+
+          <div className="border-t border-border pt-3">
+            <p className="mb-2 text-center text-xs font-semibold text-muted-foreground">
+              Quick Demo Credentials
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setEmail("buyer@krishihaat.com");
+                  setPassword("Buyer123");
+                }}
+              >
+                Buyer
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setEmail("rahim.farm@krishihaat.com");
+                  setPassword("Operator123");
+                }}
+              >
+                Operator
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setEmail("admin@krishihaat.com");
+                  setPassword("Admin123");
+                }}
+              >
+                Admin
+              </Button>
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>
