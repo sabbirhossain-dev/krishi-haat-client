@@ -1,9 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { Sprout, ShieldCheck, Truck, Users } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/lib/i18n";
 
 export default function AboutPage() {
+  const { t } = useLanguage();
   const pillars = [
     {
       icon: Users,
@@ -31,10 +35,10 @@ export default function AboutPage() {
     <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
       <div className="text-center space-y-4">
         <span className="inline-block rounded-full bg-primary/12 px-4 py-1 text-xs font-bold uppercase tracking-wider text-primary">
-          About KrishiHaat
+          {t.aboutBadge}
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
-          Empowering Bangladeshi Farmers Through Direct Pre-Orders
+          {t.aboutTitle}
         </h1>
         <p className="mx-auto max-w-2xl text-base text-muted-foreground leading-relaxed">
           In Bangladesh, seasonal produce like mangoes, lychees, aromatic rice, raw honey, and river fish often pass through 3 to 4 middlemen before reaching city homes. KrishiHaat bridges that gap directly.
