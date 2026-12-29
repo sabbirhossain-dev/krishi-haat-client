@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Edit3, Trash2, Power } from "lucide-react";
+import { Plus, Edit3, Trash2, Power, Upload } from "lucide-react";
 import { Crop, CropCategory } from "@/types";
 import { apiFetch } from "@/lib/api";
+import { uploadToImgBB } from "@/lib/uploadImage";
 import { CROP_CATEGORIES } from "@/lib/districts";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
@@ -29,6 +30,22 @@ export default function AdminCropsPage() {
   const [season, setSeason] = useState("");
   const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadToImgBB(file);
+      setImage(url);
+      toast.success("Crop image uploaded!");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -251,13 +268,26 @@ export default function AdminCropsPage() {
             </div>
           </div>
           <div className="space-y-1">
-            <Label>Image URL</Label>
-            <Input
-              placeholder="https://..."
-              value={image}
-              onChange={(e) => setImage(e.target.value)}
-              required
-            />
+            <Label>Image URL or Upload</Label>
+            <div className="flex gap-2">
+              <Input
+                placeholder="https://..."
+                value={image}
+                onChange={(e) => setImage(e.target.value)}
+                required
+              />
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-muted px-3 text-xs font-semibold hover:bg-muted/80 shrink-0">
+                <Upload className="h-3.5 w-3.5" />
+                <span>{uploading ? "..." : "Upload"}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleImageUpload}
+                  disabled={uploading}
+                />
+              </label>
+            </div>
           </div>
           <div className="space-y-1">
             <Label>Description</Label>
