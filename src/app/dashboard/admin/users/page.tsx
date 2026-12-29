@@ -9,12 +9,14 @@ import { formatDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { EmptyState } from "@/components/shared/EmptyState";
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<AppUser[]>([]);
   const [roleFilter, setRoleFilter] = useState("");
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
   const loadUsers = () => {
@@ -53,13 +55,21 @@ export default function AdminUsersPage() {
             Filter accounts by role and verify farmer group operators
           </p>
         </div>
-        <div className="w-48">
-          <Select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
-            <option value="">All Roles</option>
-            <option value="user">Buyers (User)</option>
-            <option value="operator">Operators</option>
-            <option value="admin">Admins</option>
-          </Select>
+        <div className="flex flex-wrap gap-2">
+          <Input
+            placeholder="Search name or email..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-56"
+          />
+          <div className="w-44">
+            <Select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+              <option value="">All Roles</option>
+              <option value="user">Buyers (User)</option>
+              <option value="operator">Operators</option>
+              <option value="admin">Admins</option>
+            </Select>
+          </div>
         </div>
       </div>
 
@@ -82,7 +92,16 @@ export default function AdminUsersPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {users.map((u) => (
+                {users
+                  .filter((u) => {
+                    const q = search.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      u.name.toLowerCase().includes(q) ||
+                      u.email.toLowerCase().includes(q)
+                    );
+                  })
+                  .map((u) => (
                   <tr key={u._id} className="hover:bg-muted/30">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
