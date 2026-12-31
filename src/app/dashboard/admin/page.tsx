@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { apiFetch } from "@/lib/api";
 import { formatBDT } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
@@ -26,6 +27,7 @@ interface AdminStats {
 }
 
 export default function AdminDashboardPage() {
+  const { t } = useLanguage();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -49,10 +51,10 @@ export default function AdminDashboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-foreground">
-          Platform Analytics
+          {t.adminAnalyticsTitle}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Aggregated platform metrics powered by MongoDB pipelines
+          {t.adminAnalyticsSub}
         </p>
       </div>
 
@@ -65,16 +67,16 @@ export default function AdminDashboardPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatsCard title="Total Users" value={stats?.totalUsers ?? 0} icon={Users} />
+            <StatsCard title={t.statTotalUsers} value={stats?.totalUsers ?? 0} icon={Users} />
             <StatsCard
-              title="Total Operators"
+              title={t.statTotalOperators}
               value={stats?.totalOperators ?? 0}
               subtitle={`${stats?.pendingOperators ?? 0} waiting verification`}
               icon={Store}
             />
-            <StatsCard title="Total Batches" value={stats?.totalBatches ?? 0} icon={Package} />
+            <StatsCard title={t.statTotalBatches} value={stats?.totalBatches ?? 0} icon={Package} />
             <StatsCard
-              title="Total Revenue"
+              title={t.statTotalRevenue}
               value={formatBDT(stats?.totalRevenue ?? 0)}
               icon={CreditCard}
             />
@@ -82,7 +84,7 @@ export default function AdminDashboardPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Revenue by Crop Category</CardTitle>
+              <CardTitle>{t.adminRevenueChartTitle}</CardTitle>
               <CardDescription>
                 Sum of valid payments grouped by crop category (BDT)
               </CardDescription>

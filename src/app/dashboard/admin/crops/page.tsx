@@ -7,6 +7,7 @@ import { Crop, CropCategory } from "@/types";
 import { apiFetch } from "@/lib/api";
 import { uploadToImgBB } from "@/lib/uploadImage";
 import { CROP_CATEGORIES } from "@/lib/districts";
+import { useLanguage } from "@/lib/i18n";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -19,6 +20,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 export default function AdminCropsPage() {
+  const { t } = useLanguage();
   const [crops, setCrops] = useState<Crop[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -155,7 +157,7 @@ export default function AdminCropsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-foreground">Manage Crops</h1>
+          <h1 className="text-2xl font-extrabold text-foreground">{t.adminCropsTitle}</h1>
           <p className="text-sm text-muted-foreground">
             Master crop list used by verified operators to create harvest batches
           </p>

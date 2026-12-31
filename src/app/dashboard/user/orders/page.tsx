@@ -5,6 +5,7 @@ import { FileText } from "lucide-react";
 import { Order } from "@/types";
 import { apiFetch } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { InvoiceModal } from "@/components/dashboard/InvoiceModal";
@@ -13,6 +14,7 @@ import { Select } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function UserOrdersPage() {
+  const { t } = useLanguage();
   const [orders, setOrders] = useState<Order[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
   const [loading, setLoading] = useState(true);
@@ -31,7 +33,7 @@ export default function UserOrdersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-foreground">My Orders</h1>
+          <h1 className="text-2xl font-extrabold text-foreground">{t.dashMyOrders}</h1>
           <p className="text-sm text-muted-foreground">
             Track status and delivery dates for all your harvest pre-orders
           </p>

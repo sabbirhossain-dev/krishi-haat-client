@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Batch } from "@/types";
 import { apiFetch } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 
 export default function AdminBatchesPage() {
+  const { t } = useLanguage();
   const [batches, setBatches] = useState<Batch[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
   const [search, setSearch] = useState("");
@@ -29,19 +31,19 @@ export default function AdminBatchesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-foreground">All Harvest Batches</h1>
+          <h1 className="text-2xl font-extrabold text-foreground">{t.adminBatchesTitle}</h1>
           <p className="text-sm text-muted-foreground">
             Platform-wide read-only overview of every operator batch
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full sm:w-auto flex-wrap gap-2">
           <Input
             placeholder="Search batch, crop or farm..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-56"
+            className="w-full sm:w-56"
           />
-          <div className="w-44">
+          <div className="w-full sm:w-44">
             <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="">All Statuses</option>
               <option value="open">Open</option>

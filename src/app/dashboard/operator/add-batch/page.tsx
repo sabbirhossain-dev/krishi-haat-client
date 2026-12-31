@@ -9,6 +9,7 @@ import { apiFetch } from "@/lib/api";
 import { uploadToImgBB } from "@/lib/uploadImage";
 import { BD_DISTRICTS } from "@/lib/districts";
 import { useAuth } from "@/components/providers/AppProviders";
+import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 export default function AddBatchPage() {
   const router = useRouter();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [crops, setCrops] = useState<Crop[]>([]);
   const [cropId, setCropId] = useState("");
   const [title, setTitle] = useState("");
@@ -140,7 +142,7 @@ export default function AddBatchPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-foreground">Add Harvest Batch</h1>
+        <h1 className="text-2xl font-extrabold text-foreground">{t.opAddBatchTitle}</h1>
         <p className="text-sm text-muted-foreground">
           Publish an upcoming harvest for city buyers to pre-order
         </p>

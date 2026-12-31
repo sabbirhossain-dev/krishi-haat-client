@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ShoppingBag, Truck, Package, CreditCard, ArrowRight } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { formatBDT } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,6 +18,7 @@ interface UserStats {
 }
 
 export default function UserDashboardPage() {
+  const { t } = useLanguage();
   const [stats, setStats] = useState<UserStats | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -33,14 +35,14 @@ export default function UserDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-foreground">Buyer Overview</h1>
+          <h1 className="text-2xl font-extrabold text-foreground">{t.userOverviewTitle}</h1>
           <p className="text-sm text-muted-foreground">
-            Track your harvest pre-orders and total farm purchases
+            {t.userOverviewSub}
           </p>
         </div>
         <Link href="/batches">
           <Button>
-            Browse Open Harvests
+            {t.browseHarvests}
             <ArrowRight className="h-4 w-4" />
           </Button>
         </Link>
@@ -55,23 +57,23 @@ export default function UserDashboardPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatsCard
-            title="Total Orders"
+            title={t.statTotalOrders}
             value={stats?.totalOrders ?? 0}
             icon={ShoppingBag}
           />
           <StatsCard
-            title="Active Orders"
+            title={t.statActiveOrders}
             value={stats?.activeOrders ?? 0}
             subtitle="Confirmed & Dispatched"
             icon={Truck}
           />
           <StatsCard
-            title="Total Kg Purchased"
+            title={t.statTotalKgPurchased}
             value={`${stats?.totalKgPurchased ?? 0} kg`}
             icon={Package}
           />
           <StatsCard
-            title="Total Spent"
+            title={t.statTotalSpent}
             value={formatBDT(stats?.totalSpent ?? 0)}
             icon={CreditCard}
           />

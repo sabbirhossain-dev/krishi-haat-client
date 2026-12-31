@@ -27,6 +27,7 @@ import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/providers/AppProviders";
+import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 interface NavLinkItem {
@@ -62,6 +63,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading, signOut } = useAuth();
+  const { t } = useLanguage();
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -105,7 +107,30 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
-  const menuItems = ROLE_MENUS[user.role] || ROLE_MENUS.user;
+  const rawMenuItems = ROLE_MENUS[user.role] || ROLE_MENUS.user;
+  const labelMap: Record<string, string> = {
+    Overview: t.dashOverview,
+    Analytics: t.dashAnalytics,
+    "My Orders": t.dashMyOrders,
+    "Payment History": t.dashPaymentHistory,
+    "Add Batch": t.dashAddBatch,
+    "My Batches": t.dashMyBatches,
+    "Manage Crops": t.dashManageCrops,
+    "Manage Users": t.dashManageUsers,
+    "All Batches": t.dashAllBatches,
+    Transactions: t.dashTransactions,
+    Profile: t.dashProfile,
+  };
+  const menuItems = rawMenuItems.map((m) => ({
+    ...m,
+    label: labelMap[m.label] || m.label,
+  }));
+  const roleDashboardLabel =
+    user.role === "admin"
+      ? t.dashRoleAdmin
+      : user.role === "operator"
+      ? t.dashRoleOperator
+      : t.dashRoleUser;
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -176,7 +201,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             )}
           >
             <Home className="h-4 w-4 shrink-0" />
-            {!collapsed && <span>Back to Home</span>}
+            {!collapsed && <span>{t.dashBackHome}</span>}
           </Link>
           <button
             type="button"
@@ -187,7 +212,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             )}
           >
             <LogOut className="h-4 w-4 shrink-0" />
-            {!collapsed && <span>Logout</span>}
+            {!collapsed && <span>{t.logout}</span>}
           </button>
         </div>
       </aside>
@@ -243,7 +268,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted"
               >
                 <Home className="h-4 w-4" />
-                <span>Back to Home</span>
+                <span>{t.dashBackHome}</span>
               </Link>
               <button
                 type="button"
@@ -251,7 +276,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10 cursor-pointer"
               >
                 <LogOut className="h-4 w-4" />
-                <span>Logout</span>
+                <span>{t.logout}</span>
               </button>
             </div>
           </aside>
@@ -272,7 +297,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <Menu className="h-4 w-4" />
             </Button>
             <div className="hidden sm:flex items-center gap-2">
-              <Badge className="capitalize">{user.role} Dashboard</Badge>
+              <Badge>{roleDashboardLabel}</Badge>
             </div>
           </div>
 
@@ -280,7 +305,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Link href="/">
               <Button variant="outline" size="sm" title="Go to Website">
                 <Home className="h-4 w-4 text-primary" />
-                <span className="hidden sm:inline">Website</span>
+                <span className="hidden sm:inline">{t.dashWebsite}</span>
               </Button>
             </Link>
             <LanguageToggle />

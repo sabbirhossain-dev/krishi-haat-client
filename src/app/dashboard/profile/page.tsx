@@ -6,6 +6,7 @@ import { Save, Upload } from "lucide-react";
 import { useAuth } from "@/components/providers/AppProviders";
 import { apiFetch } from "@/lib/api";
 import { BD_DISTRICTS } from "@/lib/districts";
+import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth();
+  const { t } = useLanguage();
   const [name, setName] = useState("");
   const [image, setImage] = useState("");
   const [phone, setPhone] = useState("");
@@ -98,10 +100,8 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-foreground">My Profile</h1>
-        <p className="text-sm text-muted-foreground">
-          Update your contact information, photo, and delivery/farm address
-        </p>
+        <h1 className="text-2xl font-extrabold text-foreground">{t.profileTitle}</h1>
+        <p className="text-sm text-muted-foreground">{t.profileSub}</p>
       </div>
 
       <Card>
@@ -220,7 +220,7 @@ export default function ProfilePage() {
 
             <Button type="submit" disabled={saving}>
               <Save className="h-4 w-4" />
-              {saving ? "Saving..." : "Save Changes"}
+              {saving ? "Saving..." : t.saveChanges}
             </Button>
           </form>
         </CardContent>

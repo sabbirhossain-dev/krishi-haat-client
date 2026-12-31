@@ -6,12 +6,14 @@ import { toast } from "sonner";
 import { PaymentRecord } from "@/types";
 import { apiFetch } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 
 export default function AdminTransactionsPage() {
+  const { t } = useLanguage();
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [totalValidRevenue, setTotalValidRevenue] = useState(0);
   const [statusFilter, setStatusFilter] = useState("");
@@ -39,12 +41,12 @@ export default function AdminTransactionsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-foreground">Transactions</h1>
+          <h1 className="text-2xl font-extrabold text-foreground">{t.adminTransactionsTitle}</h1>
           <p className="text-sm text-muted-foreground">
             All Stripe payment records across the platform
           </p>
         </div>
-        <div className="w-48">
+        <div className="w-full sm:w-48">
           <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="">All Statuses</option>
             <option value="VALID">VALID</option>
@@ -56,7 +58,7 @@ export default function AdminTransactionsPage() {
 
       <div className="rounded-2xl border border-primary/25 bg-primary/8 p-4 flex items-center justify-between">
         <span className="text-sm font-semibold text-foreground">
-          Total Valid Platform Revenue
+          {t.adminTotalValidRevenue}
         </span>
         <span className="text-xl font-extrabold text-primary">
           {formatBDT(totalValidRevenue)}

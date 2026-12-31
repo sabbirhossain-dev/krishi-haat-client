@@ -7,6 +7,7 @@ import { Edit3, Trash2, Truck, CheckCircle, XCircle, Eye } from "lucide-react";
 import { Batch } from "@/types";
 import { apiFetch } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -18,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 export default function MyBatchesPage() {
+  const { t } = useLanguage();
   const [batches, setBatches] = useState<Batch[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -126,13 +128,13 @@ export default function MyBatchesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-foreground">My Harvest Batches</h1>
+          <h1 className="text-2xl font-extrabold text-foreground">{t.opMyBatchesTitle}</h1>
           <p className="text-sm text-muted-foreground">
             Manage open batches, update fulfillment status, and inspect buyer orders
           </p>
         </div>
         <Link href="/dashboard/operator/add-batch">
-          <Button>Add New Batch</Button>
+          <Button>{t.dashAddBatch}</Button>
         </Link>
       </div>
 
@@ -144,9 +146,90 @@ export default function MyBatchesPage() {
           description="Create your first harvest batch once your operator account is verified."
         />
       ) : (
-        <Card className="overflow-hidden">
-          <CardContent className="p-0 overflow-x-auto">
-            <table className="w-full text-left text-sm">
+        <>
+          {/* Mobile Cards */}
+          <div className="space-y-3 md:hidden">
+            {batches.map((b) => {
+              const soldKg = b.totalKg - b.availableKg;
+              return (
+                <Card key={b._id}>
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={b.image}
+                        alt={b.title}
+                        className="h-12 w-12 rounded-xl object-cover shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-bold text-foreground">{b.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {b.cropName} • {formatDate(b.harvestDate)}
+                        </p>
+                      </div>
+                      <StatusBadge status={b.status} />
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>Sold: {soldKg} / {b.totalKg} kg</span>
+                      <span className="text-sm font-extrabold text-primary">
+                        {formatBDT(b.pricePerKg)}/kg
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      <Link href={`/dashboard/operator/my-batches/${b._id}`}>
+                        <Button size="sm" variant="outline">
+                          <Eye className="h-3.5 w-3.5" />
+                          Orders
+                        </Button>
+                      </Link>
+                      {b.status === "open" && (
+                        <>
+                          <Button size="sm" variant="outline" onClick={() => openEditModal(b)}>
+                            <Edit3 className="h-3.5 w-3.5" />
+                            Edit
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => handleStatusChange(b._id, "dispatched")}
+                          >
+                            <Truck className="h-3.5 w-3.5" />
+                            Dispatch
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => setCancelBatchId(b._id)}
+                          >
+                            <XCircle className="h-3.5 w-3.5" />
+                            Cancel
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-destructive"
+                            onClick={() => setDeleteId(b._id)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </>
+                      )}
+                      {b.status === "dispatched" && (
+                        <Button size="sm" onClick={() => handleStatusChange(b._id, "delivered")}>
+                          <CheckCircle className="h-3.5 w-3.5" />
+                          Mark Delivered
+                        </Button>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table */}
+          <Card className="hidden md:block overflow-hidden">
+            <CardContent className="p-0 overflow-x-auto">
+              <table className="w-full text-left text-sm">
               <thead className="border-b border-border bg-muted/50 text-xs uppercase text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3">Batch</th>
@@ -250,6 +333,7 @@ export default function MyBatchesPage() {
             </table>
           </CardContent>
         </Card>
+        </>
       )}
 
       {/* Edit Modal */}

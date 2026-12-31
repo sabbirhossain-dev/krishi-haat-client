@@ -6,6 +6,7 @@ import { ShieldCheck, ShieldOff } from "lucide-react";
 import { AppUser } from "@/types";
 import { apiFetch } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,6 +15,7 @@ import { Select } from "@/components/ui/select";
 import { EmptyState } from "@/components/shared/EmptyState";
 
 export default function AdminUsersPage() {
+  const { t } = useLanguage();
   const [users, setUsers] = useState<AppUser[]>([]);
   const [roleFilter, setRoleFilter] = useState("");
   const [search, setSearch] = useState("");
@@ -50,19 +52,19 @@ export default function AdminUsersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-foreground">Manage Users</h1>
+          <h1 className="text-2xl font-extrabold text-foreground">{t.adminUsersTitle}</h1>
           <p className="text-sm text-muted-foreground">
             Filter accounts by role and verify farmer group operators
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full sm:w-auto flex-wrap gap-2">
           <Input
             placeholder="Search name or email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-56"
+            className="w-full sm:w-56"
           />
-          <div className="w-44">
+          <div className="w-full sm:w-44">
             <Select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
               <option value="">All Roles</option>
               <option value="user">Buyers (User)</option>

@@ -6,11 +6,13 @@ import { toast } from "sonner";
 import { PaymentRecord } from "@/types";
 import { apiFetch } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function UserPaymentsPage() {
+  const { t } = useLanguage();
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -24,7 +26,7 @@ export default function UserPaymentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-foreground">Payment History</h1>
+        <h1 className="text-2xl font-extrabold text-foreground">{t.dashPaymentHistory}</h1>
         <p className="text-sm text-muted-foreground">
           All Stripe Checkout transactions for your pre-orders
         </p>
