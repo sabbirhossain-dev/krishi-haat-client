@@ -87,7 +87,7 @@ export default function RegisterPage() {
         return;
       }
 
-      await refreshUser(res.data?.token);
+      await refreshUser(res.data?.token ?? undefined);
       toast.success("Account created successfully!");
       router.push(role === "operator" ? "/dashboard/operator" : "/dashboard/user");
     } catch (err) {
