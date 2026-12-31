@@ -11,7 +11,7 @@ import { clearCachedToken, fetchJwtToken, setCachedToken } from "@/lib/api";
 interface AuthContextValue {
   user: AppUser | null;
   loading: boolean;
-  refreshUser: () => Promise<void>;
+  refreshUser: (sessionToken?: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -23,10 +23,16 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const refreshUser = useCallback(async () => {
+  const refreshUser = useCallback(async (sessionToken?: string) => {
     try {
+      const headers: Record<string, string> = {};
+      if (sessionToken) {
+        headers["x-session-token"] = sessionToken;
+      }
+
       const res = await fetch(`${API_BASE}/api/jwt`, {
         method: "GET",
+        headers,
         credentials: "include",
       });
       if (res.ok) {

@@ -60,7 +60,7 @@ function LoginForm() {
         return;
       }
 
-      await refreshUser();
+      await refreshUser(res.data?.token);
       toast.success("Welcome back to KrishiHaat!");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Login failed");
