@@ -65,10 +65,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   // Reload-safe route and role protection
   useEffect(() => {
-    if (loading) return;
+    if (loading || loggingOut) return;
 
     if (!user) {
       router.replace(`/login?callbackUrl=${encodeURIComponent(pathname)}`);
@@ -89,7 +90,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     } else if (pathname.startsWith("/dashboard/user") && user.role !== "user") {
       router.replace(ownHome);
     }
-  }, [loading, user, pathname, router]);
+  }, [loading, loggingOut, user, pathname, router]);
 
   if (loading || !user) {
     return (
@@ -107,9 +108,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const menuItems = ROLE_MENUS[user.role] || ROLE_MENUS.user;
 
   const handleLogout = async () => {
+    setLoggingOut(true);
     await signOut();
     toast.success("Logged out");
-    router.push("/");
+    router.replace("/");
   };
 
   return (

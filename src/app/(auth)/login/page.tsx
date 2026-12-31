@@ -31,7 +31,13 @@ function LoginForm() {
 
   useEffect(() => {
     if (!loading && user) {
-      router.replace(callbackUrl || getDashboardByRole(user.role));
+      const roleDashboard = getDashboardByRole(user.role);
+      const isValidCallback =
+        callbackUrl &&
+        callbackUrl !== "/dashboard/profile" &&
+        (!callbackUrl.startsWith("/dashboard/") ||
+          callbackUrl.startsWith(roleDashboard));
+      router.replace(isValidCallback ? callbackUrl : roleDashboard);
     }
   }, [loading, user, callbackUrl, router]);
 
