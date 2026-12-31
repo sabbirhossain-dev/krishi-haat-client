@@ -141,7 +141,7 @@ export function Navbar() {
                       className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted"
                     >
                       <UserIcon className="h-4 w-4 text-primary" />
-                      Profile
+                      {t.dashProfile}
                     </Link>
                     <button
                       type="button"
