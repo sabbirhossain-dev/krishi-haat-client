@@ -2,24 +2,41 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ShieldCheck, ShieldOff } from "lucide-react";
-import { AppUser } from "@/types";
+import { ShieldCheck, ShieldOff, Edit3, Trash2 } from "lucide-react";
+import { AppUser, UserRole } from "@/types";
 import { apiFetch } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
+import { BD_DISTRICTS } from "@/lib/districts";
 import { useLanguage } from "@/lib/i18n";
+import { useAuth } from "@/components/providers/AppProviders";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { EmptyState } from "@/components/shared/EmptyState";
 
 export default function AdminUsersPage() {
   const { t } = useLanguage();
+  const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<AppUser[]>([]);
   const [roleFilter, setRoleFilter] = useState("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+
+  const [editing, setEditing] = useState<AppUser | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [editDistrict, setEditDistrict] = useState("Dhaka");
+  const [editRole, setEditRole] = useState<UserRole>("user");
+  const [editFarmName, setEditFarmName] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadUsers = () => {
     setLoading(true);
@@ -45,6 +62,59 @@ export default function AdminUsersPage() {
       loadUsers();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to update verification");
+    }
+  };
+
+  const openEdit = (u: AppUser) => {
+    setEditing(u);
+    setEditName(u.name || "");
+    setEditPhone(u.phone || "");
+    setEditDistrict(u.district || "Dhaka");
+    setEditRole(u.role);
+    setEditFarmName(u.farmName || "");
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    setSaving(true);
+    try {
+      await apiFetch(`/api/admin/users/${editing._id}`, {
+        method: "PATCH",
+        auth: true,
+        body: JSON.stringify({
+          name: editName.trim(),
+          phone: editPhone.trim(),
+          district: editDistrict,
+          role: editRole,
+          farmName: editRole === "operator" ? editFarmName.trim() : "",
+        }),
+      });
+      toast.success("User updated successfully");
+      setEditing(null);
+      loadUsers();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to update user");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteId) return;
+    setDeleting(true);
+    try {
+      await apiFetch(`/api/admin/users/${deleteId}`, {
+        method: "DELETE",
+        auth: true,
+      });
+      toast.success("User deleted successfully");
+      setDeleteId(null);
+      loadUsers();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete user");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -140,25 +210,42 @@ export default function AdminUsersPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      {u.role === "operator" && (
-                        <Button
-                          size="sm"
-                          variant={u.isVerified ? "outline" : "default"}
-                          onClick={() => toggleVerify(u)}
-                        >
-                          {u.isVerified ? (
-                            <>
-                              <ShieldOff className="h-3.5 w-3.5" />
-                              Unverify
-                            </>
-                          ) : (
-                            <>
-                              <ShieldCheck className="h-3.5 w-3.5" />
-                              Verify
-                            </>
-                          )}
+                      <div className="flex justify-end gap-1.5">
+                        {u.role === "operator" && (
+                          <Button
+                            size="sm"
+                            variant={u.isVerified ? "outline" : "default"}
+                            onClick={() => toggleVerify(u)}
+                          >
+                            {u.isVerified ? (
+                              <>
+                                <ShieldOff className="h-3.5 w-3.5" />
+                                Unverify
+                              </>
+                            ) : (
+                              <>
+                                <ShieldCheck className="h-3.5 w-3.5" />
+                                Verify
+                              </>
+                            )}
+                          </Button>
+                        )}
+                        <Button size="sm" variant="outline" onClick={() => openEdit(u)}>
+                          <Edit3 className="h-3.5 w-3.5" />
+                          Edit
                         </Button>
-                      )}
+                        {currentUser?.email !== u.email && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-destructive"
+                            onClick={() => setDeleteId(u._id)}
+                            title="Delete User"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -167,6 +254,74 @@ export default function AdminUsersPage() {
           </CardContent>
         </Card>
       )}
+
+      <Dialog
+        open={Boolean(editing)}
+        onClose={() => setEditing(null)}
+        title="Edit User"
+        description={editing?.email}
+      >
+        <form onSubmit={handleSaveEdit} className="space-y-4">
+          <div className="space-y-1">
+            <Label>Full Name</Label>
+            <Input value={editName} onChange={(e) => setEditName(e.target.value)} required />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label>Phone</Label>
+              <Input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
+            </div>
+            <div className="space-y-1">
+              <Label>District</Label>
+              <Select value={editDistrict} onChange={(e) => setEditDistrict(e.target.value)}>
+                {BD_DISTRICTS.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label>Role</Label>
+            <Select
+              value={editRole}
+              onChange={(e) => setEditRole(e.target.value as UserRole)}
+            >
+              <option value="user">User (Buyer)</option>
+              <option value="operator">Operator</option>
+              <option value="admin">Admin</option>
+            </Select>
+          </div>
+          {editRole === "operator" && (
+            <div className="space-y-1">
+              <Label>Farm / Group Name</Label>
+              <Input
+                value={editFarmName}
+                onChange={(e) => setEditFarmName(e.target.value)}
+              />
+            </div>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setEditing(null)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Saving..." : "Save Changes"}
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+
+      <ConfirmModal
+        open={Boolean(deleteId)}
+        onClose={() => setDeleteId(null)}
+        onConfirm={handleDelete}
+        loading={deleting}
+        title="Delete User?"
+        description="This will permanently remove this user account."
+        confirmLabel="Delete User"
+      />
     </div>
   );
 }
